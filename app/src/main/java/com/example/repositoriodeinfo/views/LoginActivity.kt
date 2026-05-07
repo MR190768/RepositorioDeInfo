@@ -10,6 +10,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.repositoriodeinfo.R
 import com.example.repositoriodeinfo.controller.userController
+import com.example.repositoriodeinfo.data.UserPreferences
 import com.example.repositoriodeinfo.databinding.ActivityLoginBinding
 import com.example.repositoriodeinfo.models.userModel
 import com.example.repositoriodeinfo.network.connections
@@ -21,10 +22,12 @@ class LoginActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityLoginBinding
     private val userController = userController(userModel(connections.create()))
+    private lateinit var userPreferences: UserPreferences
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityLoginBinding.inflate(layoutInflater)
+        userPreferences = UserPreferences(this)
         enableEdgeToEdge()
         setContentView(binding.root)
 
@@ -60,18 +63,15 @@ class LoginActivity : AppCompatActivity() {
                 val user = users.find { it.email == email && it.password == password }
 
                 if (user != null) {
+                    // Save session in DataStore
+                    userPreferences.saveSession(user.id, user.name, user.email, user.type)
+                    
                     Toast.makeText(this@LoginActivity, "Bienvenido ${user.name}", Toast.LENGTH_SHORT).show()
                     
-                    // Navigate based on user type
                     val intent = when (user.type) {
                         "Profesor" -> Intent(this@LoginActivity, TeacherActivity::class.java)
-                        "Estudiante" -> Intent(this@LoginActivity, StudentActivity::class.java)
                         else -> Intent(this@LoginActivity, StudentActivity::class.java)
                     }
-                    
-                    // Optional: Pass user info to next activity
-                    intent.putExtra("USER_ID", user.id)
-                    intent.putExtra("USER_NAME", user.name)
                     
                     startActivity(intent)
                     finish()
