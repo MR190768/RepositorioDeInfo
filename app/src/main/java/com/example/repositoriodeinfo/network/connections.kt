@@ -1,4 +1,5 @@
 package com.example.repositoriodeinfo.network
+
 import com.google.gson.GsonBuilder
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -18,32 +19,37 @@ interface connections {
                 .build()
             return retrofit.create(connections::class.java)
         }
-
-        @GET("users")
-        suspend fun getUsers(): List<user>
-
-        @POST("users")
-        suspend fun createUser(@Body user: user): user
-
-        @PUT("users/{id}")
-        suspend fun updateUser(@Path("id") id: Int, @Body user: user): user
-
-        @DELETE("users/{id}")
-        suspend fun deleteUser(@Path("id") id: Int)
-
-
-        @GET("resources")
-        suspend fun getResources(): List<resources>
-
-        @POST("resources")
-        suspend fun createResource(@Body resource: resources): resources
-
-        @PUT("resources/{id}")
-        suspend fun updateResource(@Path("id") id: Int, @Body resource: resources): resources
-
-        @DELETE("resources/{id}")
-        suspend fun deleteResource(@Path("id") id: Int)
-
-
     }
+
+    @GET("users")
+    suspend fun getUsers(): List<user>
+
+    @GET("users/{id}")
+    suspend fun getUser(@Path("id") id: Int): user
+
+    @POST("users")
+    suspend fun createUser(@Body user: user): user
+
+    @PUT("users/{id}")
+    suspend fun updateUser(@Path("id") id: Int, @Body user: user): user
+
+    @DELETE("users/{id}")
+    suspend fun deleteUser(@Path("id") id: Int)
+
+
+    @GET("resources")
+    suspend fun getResources(): List<resources>
+
+    @GET("resources/{id}")
+    suspend fun getResource(@Path("id") id: Int): resources
+
+    @POST("resources")
+    suspend fun createResource(@Body resource: resources): resources
+
+    @PUT("resources/{id}")
+    suspend fun updateResource(@Path("id") id: Int, @Body resource: resources): resources
+
+    @DELETE("resources/{id}")
+    suspend fun deleteResource(@Path("id") id: Int)
+
 }
