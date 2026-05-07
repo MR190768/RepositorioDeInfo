@@ -1,20 +1,24 @@
 package com.example.repositoriodeinfo.views
 
+import android.content.Intent
 import android.os.Bundle
+import android.util.Patterns
+import android.view.View
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
-import android.widget.Toast
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
 import com.example.repositoriodeinfo.R
-import com.example.repositoriodeinfo.databinding.ActivityRegisterBinding
 import com.example.repositoriodeinfo.controller.userController
+import com.example.repositoriodeinfo.databinding.ActivityRegisterBinding
 import com.example.repositoriodeinfo.models.user
 import com.example.repositoriodeinfo.models.userModel
 import com.example.repositoriodeinfo.network.connections
-import kotlinx.coroutines.*
-
-
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class RegisterActivity : AppCompatActivity() {
 
@@ -33,28 +37,76 @@ class RegisterActivity : AppCompatActivity() {
             insets
         }
 
-        binding.btnRegister.setOnClickListener{
-            val name =binding.etName.text.toString()
-            val email=binding.etEmail.text.toString()
-            val password=binding.etPassword.text.toString()
+        binding.btnRegister.setOnClickListener {
+            val name = binding.etName.text.toString().trim()
+            val email = binding.etEmail.text.toString().trim()
+            val password = binding.etPassword.text.toString().trim()
+            
+            val type = if (binding.rbTeacher.isChecked) "Estudiante" else "Profesor"
 
-            val user=user(25,name,email,password)
-            try {
-                registerUser(user)
-                Toast.makeText(this, "Registro fue un exito", Toast.LENGTH_SHORT).show()
-            }catch(e: Exception) {
-                Toast.makeText(this, "Registro fallo", Toast.LENGTH_SHORT).show()
+            if (validateFields(name, email, password)) {
+                val newUser = user(0, name, email, password, type)
+                registerUser(newUser)
             }
-
-
-
         }
     }
 
-    private fun registerUser(user: user){
-        CoroutineScope(Dispatchers.IO).launch {
-            userController.addUser(user)
+    private fun validateFields(name: String, email: String, password: String): Boolean {
+        var isValid = true
+
+        if (name.isEmpty()) {
+            binding.etName.error = "El nombre es requerido"
+            isValid = false
+        }
+
+        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            binding.etEmail.error = "Correo electrónico no válido"
+            isValid = false
+        }
+
+        // Basic password validation according to UI hints
+        val hasMinLength = password.length >= 12
+        val hasUpperCase = password.any { it.isUpperCase() }
+        val hasLowerCase = password.any { it.isLowerCase() }
+        val hasDigit = password.any { it.isDigit() }
+        val hasSpecial = password.any { !it.isLetterOrDigit() }
+
+        binding.txtMin.visibility = if (hasMinLength) View.GONE else View.VISIBLE
+        binding.txtMay.visibility = if (hasUpperCase) View.GONE else View.VISIBLE
+        binding.txtMins.visibility = if (hasLowerCase) View.GONE else View.VISIBLE
+        binding.txtNum.visibility = if (hasDigit) View.GONE else View.VISIBLE
+        binding.txtChar.visibility = if (hasSpecial) View.GONE else View.VISIBLE
+
+        if (!hasMinLength || !hasUpperCase || !hasLowerCase || !hasDigit || !hasSpecial) {
+            isValid = false
+        }
+
+        return isValid
+    }
+
+    private fun registerUser(user: user) {
+        lifecycleScope.launch {
+            try {
+                val result = withContext(Dispatchers.IO) {
+                    // Check if email already exists
+                    val existingUsers = userController.getUsers()
+                    if (existingUsers.any { it.email == user.email }) {
+                        null
+                    } else {
+                        userController.addUser(user)
+                    }
+                }
+
+                if (result != null) {
+                    Toast.makeText(this@RegisterActivity, "Registro exitoso", Toast.LENGTH_SHORT).show()
+                    startActivity(Intent(this@RegisterActivity, LoginActivity::class.java))
+                    finish()
+                } else {
+                    Toast.makeText(this@RegisterActivity, "El correo ya está registrado", Toast.LENGTH_SHORT).show()
+                }
+            } catch (e: Exception) {
+                Toast.makeText(this@RegisterActivity, "Error al registrar: ${e.message}", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 }
-
