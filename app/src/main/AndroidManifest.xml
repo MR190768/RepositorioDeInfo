@@ -12,6 +12,12 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.RepositorioDeInfo">
         <activity
+            android:name=".views.StudentActivity"
+            android:exported="false" />
+        <activity
+            android:name=".views.TeacherActivity"
+            android:exported="false" />
+        <activity
             android:name=".views.RegisterActivity"
             android:exported="false" />
         <activity
