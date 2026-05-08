@@ -1,3 +1,9 @@
 <resources>
     <string name="app_name">RepositorioDeInfo</string>
+    <string-array name="categorias_array">
+        <item>Libro</item>
+        <item>Video</item>
+        <item>Pagina Web</item>
+        <item>Otro</item>
+    </string-array>
 </resources>
