@@ -1,8 +1,10 @@
 package com.example.repositoriodeinfo.views
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AlertDialog
@@ -60,10 +62,22 @@ class TeacherActivity : AppCompatActivity() {
     private fun setupRecyclerView() {
         adapter = ResourceAdapter(emptyList(),
             onEdit = { showResourceDialog(it) },
-            onDelete = { deleteResource(it) }
+            onDelete = { deleteResource(it) },
+            onClick = { openUrl(it.enlace) }
         )
         binding.rvResources.layoutManager = LinearLayoutManager(this)
         binding.rvResources.adapter = adapter
+    }
+
+    private fun openUrl(url: String) {
+        if (url.isNotEmpty()) {
+            try {
+                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                startActivity(intent)
+            } catch (e: Exception) {
+                Toast.makeText(this, "No se pudo abrir el enlace", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     private fun loadUserDataAndResources() {
@@ -79,8 +93,6 @@ class TeacherActivity : AppCompatActivity() {
                 val list = withContext(Dispatchers.IO) {
                     model.getResources()
                 }
-                // Opcional: Filtrar recursos por el usuario actual si se desea
-                // val filteredList = list.filter { it.userId == currentUser?.id }
                 adapter.updateList(list)
             } catch (e: Exception) {
                 Toast.makeText(this@TeacherActivity, "Error al cargar recursos: ${e.message}", Toast.LENGTH_SHORT).show()
@@ -91,10 +103,15 @@ class TeacherActivity : AppCompatActivity() {
     private fun showResourceDialog(resource: resources?) {
         val dialogBinding = DialogResourceBinding.inflate(LayoutInflater.from(this))
         
+        // Setup Spinner (Exposed Dropdown Menu)
+        val categories = resources.getStringArray(R.array.categorias_array)
+        val adapterSpinner = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, categories)
+        dialogBinding.actvCategoria.setAdapter(adapterSpinner)
+
         resource?.let {
             dialogBinding.etTitle.setText(it.titulo)
             dialogBinding.etDescription.setText(it.descripcion)
-            dialogBinding.etType.setText(it.tipo)
+            dialogBinding.actvCategoria.setText(it.tipo, false)
             dialogBinding.etLink.setText(it.enlace)
             dialogBinding.etImg.setText(it.img)
         }
@@ -105,7 +122,7 @@ class TeacherActivity : AppCompatActivity() {
             .setPositiveButton("Guardar") { _, _ ->
                 val title = dialogBinding.etTitle.text.toString().trim()
                 val desc = dialogBinding.etDescription.text.toString().trim()
-                val type = dialogBinding.etType.text.toString().trim()
+                val type = dialogBinding.actvCategoria.text.toString().trim()
                 val link = dialogBinding.etLink.text.toString().trim()
                 val img = dialogBinding.etImg.text.toString().trim()
 
