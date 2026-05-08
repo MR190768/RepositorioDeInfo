@@ -16,5 +16,7 @@ data class resources(
     val enlace: String,
     val img: String,
     val userName:String,
-    val userId:Int
+    val userId:Int,
+    val calification:Double,
+    val NoCalifications:Int
 )

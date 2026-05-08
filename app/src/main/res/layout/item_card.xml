@@ -38,7 +38,7 @@
                 android:maxLines="1"
                 android:text="Nombre"
                 android:textColor="@color/white"
-                android:textSize="16sp"
+                android:textSize="14sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -50,7 +50,39 @@
                 android:maxLines="1"
                 android:text="Categoría"
                 android:textColor="@color/color_info"
-                android:textSize="13sp" />
+                android:textSize="10sp" />
+            <TextView
+                android:id="@+id/txtDescrip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="Descripcion"
+                android:textColor="@color/white"
+                android:textSize="12sp" />
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="horizontal"
+                android:gravity="center">
+                <ImageView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:src="@drawable/yellow_star" />
+                <TextView
+                    android:id="@+id/txtCal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="Categoría"
+                    android:textColor="@color/color_calification"
+                    android:textSize="10sp"
+                    android:layout_margin="5dp"/>
+            </LinearLayout>
+
         </LinearLayout>
 
         <LinearLayout

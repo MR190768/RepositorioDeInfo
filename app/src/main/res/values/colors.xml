@@ -7,4 +7,5 @@
     <color name="color_info">#39D6FF</color>
     <color name="color_success">#7AA36B</color>
     <color name="color_error">#FF5A7A</color>
+    <color name="color_calification">#FFC107</color>
 </resources>

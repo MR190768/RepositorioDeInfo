@@ -20,6 +20,7 @@ import com.example.repositoriodeinfo.databinding.ActivityTeacherBinding
 import com.example.repositoriodeinfo.databinding.DialogResourceBinding
 import com.example.repositoriodeinfo.models.resourceModel
 import com.example.repositoriodeinfo.models.resources
+import com.example.repositoriodeinfo.controller.resourcesController
 import com.example.repositoriodeinfo.network.connections
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -31,7 +32,7 @@ class TeacherActivity : AppCompatActivity() {
     private lateinit var binding: ActivityTeacherBinding
     private lateinit var userPreferences: UserPreferences
     private lateinit var adapter: ResourceAdapter
-    private val model = resourceModel(connections.create())
+    private val resController = resourcesController(resourceModel(connections.create()))
     private var currentUser: UserSession? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -91,7 +92,7 @@ class TeacherActivity : AppCompatActivity() {
         lifecycleScope.launch {
             try {
                 val list = withContext(Dispatchers.IO) {
-                    model.getResources()
+                    resController.getResources()
                 }
                 adapter.updateList(list)
             } catch (e: Exception) {
@@ -135,7 +136,9 @@ class TeacherActivity : AppCompatActivity() {
                         enlace = link,
                         img = img,
                         userName = currentUser?.name ?: "Profesor",
-                        userId = currentUser?.id ?: 0
+                        userId = currentUser?.id ?: 0,
+                        calification = 0.0,
+                        NoCalifications = 0
                     )
                     saveResource(resourceToSave)
                 } else {
@@ -151,9 +154,9 @@ class TeacherActivity : AppCompatActivity() {
             try {
                 withContext(Dispatchers.IO) {
                     if (resource.id == 0) {
-                        model.createResource(resource)
+                        resController.addResource(resource)
                     } else {
-                        model.updateResource(resource.id, resource)
+                        resController.updateResource(resource.id, resource)
                     }
                 }
                 loadResources()
@@ -172,7 +175,7 @@ class TeacherActivity : AppCompatActivity() {
                 lifecycleScope.launch {
                     try {
                         withContext(Dispatchers.IO) {
-                            model.deleteResource(resource.id)
+                            resController.deleteResource(resource.id)
                         }
                         loadResources()
                         Toast.makeText(this@TeacherActivity, "Recurso eliminado", Toast.LENGTH_SHORT).show()

@@ -1,6 +1,5 @@
 package com.example.repositoriodeinfo.views
 
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
@@ -26,6 +25,9 @@ class ResourceAdapter(
         val item = list[position]
         holder.binding.txtTitle.text = item.titulo
         holder.binding.txtCat.text = item.tipo
+        holder.binding.txtDescrip.text=item.descripcion
+        holder.binding.txtCal.text=item.calification.toString()
+
 
         // Carga de imagen con Coil
         holder.binding.imgItem.load(item.img) {}
