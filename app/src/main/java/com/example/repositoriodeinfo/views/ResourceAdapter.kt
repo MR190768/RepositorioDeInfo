@@ -32,7 +32,8 @@ class ResourceAdapter(
         holder.binding.txtTitle.text = item.titulo
         holder.binding.txtCat.text = item.tipo
         holder.binding.txtDescrip.text=item.descripcion
-        holder.binding.txtCal.text=item.calification.toString()
+        val calFormatted="%.2f".format(item.calification)
+        holder.binding.txtCal.text=calFormatted
 
 
         // Carga de imagen con Coil

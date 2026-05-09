@@ -15,17 +15,17 @@ import com.example.repositoriodeinfo.controller.resourcesController
 import com.example.repositoriodeinfo.data.UserPreferences
 import com.example.repositoriodeinfo.data.UserSession
 import com.example.repositoriodeinfo.databinding.ActivityStudentBinding
+import com.example.repositoriodeinfo.databinding.DialogRatingBinding
 import com.example.repositoriodeinfo.models.resourceModel
 import com.example.repositoriodeinfo.models.resources
 import com.example.repositoriodeinfo.network.connections
 import com.example.repositoriodeinfo.controller.userController
-import com.example.repositoriodeinfo.models.user
 import com.example.repositoriodeinfo.models.userModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlin.Int
+import androidx.appcompat.app.AlertDialog
 
 class StudentActivity : AppCompatActivity() {
 
@@ -110,20 +110,52 @@ class StudentActivity : AppCompatActivity() {
     }
 
     private fun showRatingDialog(resource: resources){
-
+        val dialogBinding = DialogRatingBinding.inflate(layoutInflater)
+        dialogBinding.ratingBar.setOnRatingBarChangeListener { _, rating, _ ->
+            dialogBinding.tvCalificacion.text = rating.toString()
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Calificar")
+            .setView(dialogBinding.root)
+            .setPositiveButton("Calificar") { _, _ ->
+                val rating = dialogBinding.ratingBar.rating.toDouble()
+                saveResource(resource.id, rating)
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
     }
 
     private fun addOnFavorite(resource: resources){
         lifecycleScope.launch {
             try {
+                var message=""
                 withContext(Dispatchers.IO) {
-                    userController.addFavorite(currentUser?.id ?: 0, resource.id)
+                    if(userController.addFavorite(currentUser?.id ?: 0, resource.id)==1){
+                        message="Ya esta agregado"
+                    }
+                    else{
+                        message="Agregado exitosamente"
+                    }
                 }
-                Toast.makeText(this@StudentActivity, "Agregado exitosamente", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@StudentActivity, message, Toast.LENGTH_SHORT).show()
             } catch (e: Exception) {
                 Toast.makeText(this@StudentActivity, "Error al agregar: ${e.message}", Toast.LENGTH_SHORT).show()
             }
         }
 
+    }
+
+    private fun saveResource(id:Int, rating:Double) {
+        lifecycleScope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                        resController.addRating(id,rating)
+                }
+                loadResources()
+                Toast.makeText(this@StudentActivity, "Guardado exitosamente", Toast.LENGTH_SHORT).show()
+            } catch (e: Exception) {
+                Toast.makeText(this@StudentActivity, "Error al guardar: ${e.message}", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 }

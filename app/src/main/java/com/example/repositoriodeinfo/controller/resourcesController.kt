@@ -24,6 +24,35 @@ class resourcesController(private val resourceModel: resourceModel) {
 
     suspend fun deleteResource(id: Int){
         return resourceModel.deleteResource(id)
+    }
+
+    suspend fun addRating(id:Int, rating:Double){
+        val resource=getResource(id)
+        var ratingToSave=0.0
+        var noRatings=0
+
+        if(resource.NoCalifications==0){
+            ratingToSave=rating
+            noRatings=1
+        }
+        else{
+            noRatings=resource.NoCalifications+1
+            ratingToSave=(resource.calification*resource.NoCalifications+rating)/(noRatings)
+        }
+
+        val resourceToSave=resources(
+            id=resource.id,
+            titulo=resource.titulo,
+            descripcion=resource.descripcion,
+            tipo=resource.tipo,
+            enlace=resource.enlace,
+            img=resource.img,
+            userName=resource.userName,
+            userId=resource.userId,
+            calification=ratingToSave,
+            NoCalifications=noRatings
+        )
+        updateResource(id, resourceToSave)
 
     }
 
