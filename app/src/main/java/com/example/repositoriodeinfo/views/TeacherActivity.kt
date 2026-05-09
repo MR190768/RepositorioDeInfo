@@ -64,7 +64,8 @@ class TeacherActivity : AppCompatActivity() {
         adapter = ResourceAdapter(emptyList(),
             onEdit = { showResourceDialog(it) },
             onDelete = { deleteResource(it) },
-            onClick = { openUrl(it.enlace) }
+            onClick = { openUrl(it.enlace) },
+            "TEACHER"
         )
         binding.rvResources.layoutManager = LinearLayoutManager(this)
         binding.rvResources.adapter = adapter

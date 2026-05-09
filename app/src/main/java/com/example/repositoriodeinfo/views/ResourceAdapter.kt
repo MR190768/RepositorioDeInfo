@@ -1,5 +1,6 @@
 package com.example.repositoriodeinfo.views
 
+import android.R
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
@@ -11,7 +12,8 @@ class ResourceAdapter(
     private var list: List<resources>,
     private val onEdit: (resources) -> Unit,
     private val onDelete: (resources) -> Unit,
-    private val onClick: (resources) -> Unit
+    private val onClick: (resources) -> Unit,
+    private val userType: String
 ) : RecyclerView.Adapter<ResourceAdapter.ViewHolder>() {
 
     class ViewHolder(val binding: ItemCardBinding) : RecyclerView.ViewHolder(binding.root)
@@ -23,6 +25,10 @@ class ResourceAdapter(
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val item = list[position]
+        if (userType=="STUDENT"){
+            holder.binding.btnEdit.text="calificar"
+            holder.binding.btnDelete.text="+ favoritos"
+        }
         holder.binding.txtTitle.text = item.titulo
         holder.binding.txtCat.text = item.tipo
         holder.binding.txtDescrip.text=item.descripcion
