@@ -33,5 +33,11 @@ class userController(private val userModel: userModel) {
         updateUser(user.id, user)
         return 0
     }
+
+    suspend fun deleteFavorite(userId: Int, resourceId: Int) {
+        val user = getUser(userId)
+        user.favorites.remove(resourceId)
+        updateUser(user.id, user)
+    }
 }
 

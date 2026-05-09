@@ -52,7 +52,7 @@ class favoriteActivity : AppCompatActivity() {
     private fun setupRecyclerView() {
         adapter = ResourceAdapter(emptyList(),
             onEdit = {  },
-            onDelete = {  },
+            onDelete = { deleteFavorite(it) },
             onClick = { openUrl(it.enlace) },
             "FAVORITE"
         )
@@ -86,6 +86,18 @@ class favoriteActivity : AppCompatActivity() {
                     resController.getFavorites(user.favorites)
                 }
                 adapter.updateList(list)
+            } catch (e: Exception) {
+                Toast.makeText(this@favoriteActivity, "Error al cargar recursos: ${e.message}", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun deleteFavorite(resources: resources){
+        lifecycleScope.launch {
+            try {
+                userController.deleteFavorite(currentUser!!.id, resources.id)
+                loadResources()
+                Toast.makeText(this@favoriteActivity, "Elemento removido con exito", Toast.LENGTH_SHORT).show()
             } catch (e: Exception) {
                 Toast.makeText(this@favoriteActivity, "Error al cargar recursos: ${e.message}", Toast.LENGTH_SHORT).show()
             }
