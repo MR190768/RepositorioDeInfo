@@ -5,7 +5,8 @@ data class user(
     val name: String,
     val email: String,
     val password: String,
-    val type: String
+    val type: String,
+    val favorites: MutableList<Int> = mutableListOf()
 )
 
 data class resources(

@@ -18,10 +18,14 @@ import com.example.repositoriodeinfo.databinding.ActivityStudentBinding
 import com.example.repositoriodeinfo.models.resourceModel
 import com.example.repositoriodeinfo.models.resources
 import com.example.repositoriodeinfo.network.connections
+import com.example.repositoriodeinfo.controller.userController
+import com.example.repositoriodeinfo.models.user
+import com.example.repositoriodeinfo.models.userModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.Int
 
 class StudentActivity : AppCompatActivity() {
 
@@ -29,6 +33,7 @@ class StudentActivity : AppCompatActivity() {
     private lateinit var userPreferences: UserPreferences
     private lateinit var adapter: ResourceAdapter
     private val resController = resourcesController(resourceModel(connections.create()))
+    private val userController = userController(userModel(connections.create()))
     private var currentUser: UserSession? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -109,6 +114,16 @@ class StudentActivity : AppCompatActivity() {
     }
 
     private fun addOnFavorite(resource: resources){
+        lifecycleScope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    userController.addFavorite(currentUser?.id ?: 0, resource.id)
+                }
+                Toast.makeText(this@StudentActivity, "Agregado exitosamente", Toast.LENGTH_SHORT).show()
+            } catch (e: Exception) {
+                Toast.makeText(this@StudentActivity, "Error al agregar: ${e.message}", Toast.LENGTH_SHORT).show()
+            }
+        }
 
     }
 }
