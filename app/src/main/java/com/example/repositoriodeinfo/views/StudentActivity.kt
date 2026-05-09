@@ -53,6 +53,11 @@ class StudentActivity : AppCompatActivity() {
             logout()
         }
 
+        binding.fabAdd.setOnClickListener {
+            val intent = Intent(this, favoriteActivity::class.java)
+            startActivity(intent)
+        }
+
         setupRecyclerView()
         loadUserDataAndResources()
     }

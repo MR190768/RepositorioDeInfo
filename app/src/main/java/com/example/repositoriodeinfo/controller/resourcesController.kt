@@ -2,6 +2,7 @@ package com.example.repositoriodeinfo.controller
 
 import com.example.repositoriodeinfo.models.resourceModel
 import com.example.repositoriodeinfo.models.resources
+import kotlin.collections.MutableList
 
 
 class resourcesController(private val resourceModel: resourceModel) {
@@ -56,5 +57,12 @@ class resourcesController(private val resourceModel: resourceModel) {
 
     }
 
-
+    suspend fun getFavorites(favList:MutableList<Int>):List<resources>{
+        var list: MutableList<resources> = mutableListOf()
+        for(item in favList){
+            val resource=getResource(item)
+            list.add(resource)
+        }
+        return list
+    }
 }

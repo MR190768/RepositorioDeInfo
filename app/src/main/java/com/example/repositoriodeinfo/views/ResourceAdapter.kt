@@ -13,7 +13,7 @@ class ResourceAdapter(
     private val onEdit: (resources) -> Unit,
     private val onDelete: (resources) -> Unit,
     private val onClick: (resources) -> Unit,
-    private val userType: String
+    private val purpose: String
 ) : RecyclerView.Adapter<ResourceAdapter.ViewHolder>() {
 
     class ViewHolder(val binding: ItemCardBinding) : RecyclerView.ViewHolder(binding.root)
@@ -25,9 +25,13 @@ class ResourceAdapter(
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val item = list[position]
-        if (userType=="STUDENT"){
+        if (purpose=="STUDENT"){
             holder.binding.btnEdit.text="calificar"
             holder.binding.btnDelete.text="+ favoritos"
+        }
+        if (purpose=="FAVORITE"){
+            holder.binding.btnEdit.visibility=android.view.View.GONE
+            holder.binding.btnDelete.text="- favoritos"
         }
         holder.binding.txtTitle.text = item.titulo
         holder.binding.txtCat.text = item.tipo
