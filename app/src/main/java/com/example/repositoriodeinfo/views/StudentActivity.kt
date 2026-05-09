@@ -69,7 +69,7 @@ class StudentActivity : AppCompatActivity() {
     }
 
     private fun setupFilters() {
-        // Setup Spinner
+
         val categories = mutableListOf("Todos")
         categories.addAll(resources.getStringArray(R.array.categorias_array))
         val spinnerAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, categories)
@@ -83,7 +83,7 @@ class StudentActivity : AppCompatActivity() {
             override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
 
-        // Setup SearchView
+
         binding.searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
             override fun onQueryTextSubmit(query: String?): Boolean {
                 return false
