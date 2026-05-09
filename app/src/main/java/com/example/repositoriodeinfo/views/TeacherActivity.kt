@@ -4,11 +4,14 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.View
+import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.SearchView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
@@ -34,6 +37,7 @@ class TeacherActivity : AppCompatActivity() {
     private lateinit var adapter: ResourceAdapter
     private val resController = resourcesController(resourceModel(connections.create()))
     private var currentUser: UserSession? = null
+    private var allResources = listOf<resources>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -49,6 +53,7 @@ class TeacherActivity : AppCompatActivity() {
         }
 
         setupRecyclerView()
+        setupFilters()
         loadUserDataAndResources()
 
         binding.fabAdd.setOnClickListener {
@@ -69,6 +74,44 @@ class TeacherActivity : AppCompatActivity() {
         )
         binding.rvResources.layoutManager = LinearLayoutManager(this)
         binding.rvResources.adapter = adapter
+    }
+
+    private fun setupFilters() {
+        // Setup Spinner
+        val categories = mutableListOf("Todos")
+        categories.addAll(resources.getStringArray(R.array.categorias_array))
+        val spinnerAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, categories)
+        spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        binding.spinnerFilter.adapter = spinnerAdapter
+
+        binding.spinnerFilter.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                applyFilters()
+            }
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
+
+        // Setup SearchView
+        binding.searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+            override fun onQueryTextSubmit(query: String?): Boolean = false
+            override fun onQueryTextChange(newText: String?): Boolean {
+                applyFilters()
+                return true
+            }
+        })
+    }
+
+    private fun applyFilters() {
+        val query = binding.searchView.query.toString().lowercase()
+        val selectedCategory = binding.spinnerFilter.selectedItem?.toString() ?: "Todos"
+
+        val filteredList = allResources.filter { resource ->
+            val matchesQuery = resource.titulo.lowercase().contains(query) || 
+                             resource.descripcion.lowercase().contains(query)
+            val matchesCategory = selectedCategory == "Todos" || resource.tipo == selectedCategory
+            matchesQuery && matchesCategory
+        }
+        adapter.updateList(filteredList)
     }
 
     private fun openUrl(url: String) {
@@ -95,7 +138,8 @@ class TeacherActivity : AppCompatActivity() {
                 val list = withContext(Dispatchers.IO) {
                     resController.getResources()
                 }
-                adapter.updateList(list)
+                allResources = list
+                applyFilters()
             } catch (e: Exception) {
                 Toast.makeText(this@TeacherActivity, "Error al cargar recursos: ${e.message}", Toast.LENGTH_SHORT).show()
             }
@@ -105,9 +149,8 @@ class TeacherActivity : AppCompatActivity() {
     private fun showResourceDialog(resource: resources?) {
         val dialogBinding = DialogResourceBinding.inflate(LayoutInflater.from(this))
         
-        // Setup Spinner (Exposed Dropdown Menu)
-        val categories = resources.getStringArray(R.array.categorias_array)
-        val adapterSpinner = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, categories)
+        val cats = resources.getStringArray(R.array.categorias_array)
+        val adapterSpinner = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, cats)
         dialogBinding.actvCategoria.setAdapter(adapterSpinner)
 
         resource?.let {
@@ -138,8 +181,8 @@ class TeacherActivity : AppCompatActivity() {
                         img = img,
                         userName = currentUser?.name ?: "Profesor",
                         userId = currentUser?.id ?: 0,
-                        calification = 0.0,
-                        NoCalifications = 0
+                        calification = resource?.calification ?: 0.0,
+                        NoCalifications = resource?.NoCalifications ?: 0
                     )
                     saveResource(resourceToSave)
                 } else {
